@@ -1,0 +1,303 @@
+{
+ "data": {
+  "loans": 1347681,
+  "train": 453804,
+  "validation": 375543,
+  "test": 293057,
+  "default_rate": {
+   "train": 0.17024971132912006,
+   "validation": 0.2018463930894731,
+   "test": 0.23281818895300233
+  },
+  "excluded_vintages": 225277
+ },
+ "models": {
+  "gbm_trees": 218,
+  "glass_box_stumps": 733,
+  "validation_auc": {
+   "scorecard": 0.6622714311956642,
+   "gbm": 0.6663822998853963,
+   "glass_box": 0.6626595303197268
+  },
+  "test": {
+   "scorecard": {
+    "auc": 0.6599366734848018,
+    "gini": 0.31987334696960357,
+    "ks": 0.22621566682279737,
+    "brier": 0.16983223672408562,
+    "log_loss": 0.517849377970607,
+    "mean_pd": 0.19471832696295344,
+    "default_rate": 0.23281818895300233
+   },
+   "gbm": {
+    "auc": 0.6622590588891056,
+    "gini": 0.32451811777821127,
+    "ks": 0.23127399389002778,
+    "brier": 0.16959925430696027,
+    "log_loss": 0.5170060209544374,
+    "mean_pd": 0.1952034287365589,
+    "default_rate": 0.23281818895300233
+   },
+   "glass_box": {
+    "auc": 0.660564062793484,
+    "gini": 0.321128125586968,
+    "ks": 0.22770464232883247,
+    "brier": 0.1698058838614259,
+    "log_loss": 0.5176537818757074,
+    "mean_pd": 0.1943031537922442,
+    "default_rate": 0.23281818895300233
+   },
+   "fico_only": {
+    "auc": 0.5966995370223074,
+    "gini": 0.19339907404461476,
+    "ks": 0.14441365879405776
+   }
+  },
+  "exported_glass_box_max_gap": 7.993605777301127e-15,
+  "auc_with_state": 0.6651546852388472,
+  "auc_cost_of_glass_box": 0.001694996095621626
+ },
+ "stability": {
+  "psi_train_to_test": 0.0010913124090937538,
+  "auc_by_quarter_2016": {
+   "1": 0.666332255821224,
+   "2": 0.6622029971205935,
+   "3": 0.6589082825144972,
+   "4": 0.6565792280712659
+  },
+  "calibration_deciles": [
+   {
+    "mean_pd": 0.04952162258089233,
+    "default_rate": 0.0663993655269651,
+    "n": 22696
+   },
+   {
+    "mean_pd": 0.09570845638833347,
+    "default_rate": 0.12259336580839712,
+    "n": 34488
+   },
+   {
+    "mean_pd": 0.12569658515101545,
+    "default_rate": 0.15772892747129655,
+    "n": 28568
+   },
+   {
+    "mean_pd": 0.1474006570966119,
+    "default_rate": 0.1872302277707683,
+    "n": 30118
+   },
+   {
+    "mean_pd": 0.16884979117268784,
+    "default_rate": 0.20837638630571054,
+    "n": 29034
+   },
+   {
+    "mean_pd": 0.1941595297769333,
+    "default_rate": 0.22957569453473758,
+    "n": 23073
+   },
+   {
+    "mean_pd": 0.21153099414458243,
+    "default_rate": 0.24938007487723052,
+    "n": 20567
+   },
+   {
+    "mean_pd": 0.24160994762384208,
+    "default_rate": 0.286211405900215,
+    "n": 45117
+   },
+   {
+    "mean_pd": 0.29163356695035414,
+    "default_rate": 0.335883145739992,
+    "n": 27453
+   },
+   {
+    "mean_pd": 0.37088352288111254,
+    "default_rate": 0.43010988322950255,
+    "n": 31943
+   }
+  ]
+ },
+ "grades": [
+  {
+   "grade": "A",
+   "from": 0,
+   "to": 0.05,
+   "share": 0.035593758210860006,
+   "mean_pd": 0.034138176279804734,
+   "default_rate": 0.04640015338893682
+  },
+  {
+   "grade": "B",
+   "from": 0.05,
+   "to": 0.1,
+   "share": 0.10952818052460785,
+   "mean_pd": 0.0769053578457023,
+   "default_rate": 0.1015639603713627
+  },
+  {
+   "grade": "C",
+   "from": 0.1,
+   "to": 0.15,
+   "share": 0.22633139628126953,
+   "mean_pd": 0.1285387573001326,
+   "default_rate": 0.16189241346037872
+  },
+  {
+   "grade": "D",
+   "from": 0.15,
+   "to": 0.2,
+   "share": 0.1992308663502322,
+   "mean_pd": 0.17709989561519127,
+   "default_rate": 0.21506868084814854
+  },
+  {
+   "grade": "E",
+   "from": 0.2,
+   "to": 0.3,
+   "share": 0.28988217309260655,
+   "mean_pd": 0.24349897652787364,
+   "default_rate": 0.2858202278933986
+  },
+  {
+   "grade": "F",
+   "from": 0.3,
+   "to": 0.4,
+   "share": 0.11902462660847549,
+   "mean_pd": 0.3422991573020247,
+   "default_rate": 0.3984404116854448
+  },
+  {
+   "grade": "G",
+   "from": 0.4,
+   "to": 1.0,
+   "share": 0.02040899893194839,
+   "mean_pd": 0.4390504411550107,
+   "default_rate": 0.5034275204815248
+  }
+ ],
+ "economics": {
+  "gain": 0.12,
+  "loss": 0.6,
+  "band": 0.025,
+  "approve": {
+   "share": 0.32085225741067436,
+   "default_rate": 0.12481388522567746,
+   "return_per_dollar": 0.030788071231534302
+  },
+  "refer": {
+   "share": 0.18980266637548326,
+   "default_rate": 0.20209265951135322,
+   "return_per_dollar": -0.023571396163917808
+  },
+  "decline": {
+   "share": 0.4893450762138424,
+   "default_rate": 0.31555165055855405,
+   "return_per_dollar": -0.11165098869553823
+  },
+  "all": {
+   "share": 1.0,
+   "default_rate": 0.23281818895300233,
+   "return_per_dollar": -0.058492402574651485
+  },
+  "approve_or_refer": {
+   "share": 0.5106549237861576,
+   "default_rate": 0.1535372299550287,
+   "return_per_dollar": 0.009488163924025655
+  },
+  "breakeven_pd": 0.16666666666666666,
+  "fico_rule_same_approval": {
+   "fico_cutoff": 707.0,
+   "share": 0.32545545747073096,
+   "default_rate": 0.15610681820564706,
+   "return_per_dollar": -0.0011257362519760637
+  }
+ },
+ "explanations": {
+  "importance": {
+   "dti": {
+    "gbm_mean_abs_shap": 0.14271748791125438,
+    "glass_box_mean_abs": 0.13830621949765687
+   },
+   "emp_years": {
+    "gbm_mean_abs_shap": 0.04272925263248949,
+    "glass_box_mean_abs": 0.031784135817638316
+   },
+   "fico": {
+    "gbm_mean_abs_shap": 0.3171786148623141,
+    "glass_box_mean_abs": 0.31083397164145804
+   },
+   "home": {
+    "gbm_mean_abs_shap": 0.07806834460480992,
+    "glass_box_mean_abs": 0.07457014670687397
+   },
+   "income": {
+    "gbm_mean_abs_shap": 0.047807234077211914,
+    "glass_box_mean_abs": 0.038185359723011326
+   },
+   "loan_amount": {
+    "gbm_mean_abs_shap": 0.07714850027768662,
+    "glass_box_mean_abs": 0.06706450167995553
+   },
+   "loan_to_income": {
+    "gbm_mean_abs_shap": 0.2647134359852542,
+    "glass_box_mean_abs": 0.26908527896474643
+   },
+   "purpose": {
+    "gbm_mean_abs_shap": 0.11494592365190266,
+    "glass_box_mean_abs": 0.1106824738950071
+   }
+  },
+  "top_factor_agreement": 0.8866,
+  "correlation_by_factor": {
+   "dti": 0.9605377347343445,
+   "emp_years": 0.8882189420381399,
+   "fico": 0.9907607309411411,
+   "home": 0.9300510528742895,
+   "income": 0.655343419583747,
+   "loan_amount": 0.8581263566864573,
+   "loan_to_income": 0.9858502796524874,
+   "purpose": 0.9675149237480684
+  },
+  "sample": 50000
+ },
+ "german": {
+  "n": 1000,
+  "bad_rate": 0.3,
+  "cost_threshold": 0.16666666666666666,
+  "results": {
+   "all attributes": {
+    "auc": {
+     "logistic": 0.7816619047619048,
+     "glass_box_gbm": 0.7778642857142857
+    },
+    "auc_sd": {
+     "logistic": 0.03050135642498825,
+     "glass_box_gbm": 0.03228883658873401
+    },
+    "cost_per_applicant": {
+     "logistic": 0.5569999999999999,
+     "glass_box_gbm": 0.5394,
+     "approve_all": 1.5
+    },
+    "n_features": 61
+   },
+   "without sex, age and nationality": {
+    "auc": {
+     "logistic": 0.7763476190476191,
+     "glass_box_gbm": 0.777447619047619
+    },
+    "auc_sd": {
+     "logistic": 0.03310352277257886,
+     "glass_box_gbm": 0.033968019339791974
+    },
+    "cost_per_applicant": {
+     "logistic": 0.55,
+     "glass_box_gbm": 0.5466,
+     "approve_all": 1.5
+    },
+    "n_features": 54
+   }
+  }
+ }
+}

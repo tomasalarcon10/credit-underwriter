@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Underwriter</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+  :root { --ink:#1F2430; --muted:#5B6475; --grid:#E3E7EE; --teal:#00798C; --orange:#D9822B; --red:#B3412E; --bg:#F6F7F9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Calibri, "Segoe UI", Carlito, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 24px; background:#fff; border-bottom:1px solid var(--grid); }
+  header h1 { font-size:20px; margin:0; } header .sub { color:var(--muted); font-size:13px; }
+  main { display:grid; grid-template-columns: 340px minmax(0, 1fr); gap:20px; padding:20px 24px; max-width:1500px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--grid); border-radius:10px; padding:16px 20px; margin-bottom:20px; }
+  h3 { font-size:15px; margin:0 0 10px; }
+  label.f { display:grid; grid-template-columns: 150px 1fr; align-items:center; gap:8px; margin:7px 0; font-size:14px; }
+  input, select, button { font:inherit; font-size:14px; padding:6px 9px; border:1px solid var(--grid); border-radius:6px; background:#fff; color:var(--ink); width:100%; }
+  button { background:var(--teal); color:#fff; border-color:var(--teal); cursor:pointer; width:auto; }
+  .ex { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .ex button { background:#fff; color:var(--teal); padding:4px 9px; font-size:13px; }
+  .sl { display:grid; grid-template-columns: 150px 1fr 56px; gap:8px; align-items:center; font-size:14px; margin:6px 0; } .sl input { padding:0; accent-color:var(--teal); }
+  .sl span { text-align:right; font-weight:700; font-variant-numeric: tabular-nums; }
+  .note { color:var(--muted); font-size:12.5px; margin:6px 0 0; }
+  .top { display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap:12px; }
+  .kpi { border:1px solid var(--grid); border-radius:8px; padding:10px 14px; } .kpi .l { color:var(--muted); font-size:12.5px; } .kpi .v { font-size:24px; font-weight:700; }
+  .dec { border-radius:8px; padding:10px 14px; color:#fff; } .dec .l { font-size:12.5px; opacity:.85; } .dec .v { font-size:28px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .approve { background:var(--teal); } .refer { background:var(--orange); } .decline { background:var(--red); }
+  .grid2 { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap:20px; }
+  ol { margin:4px 0 0; padding-left:20px; } li { margin:6px 0; font-size:14.5px; line-height:1.4; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th, td { padding:4px 6px; border-bottom:1px solid var(--grid); text-align:right; } th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } .top { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>Credit Underwriter</h1><div class="sub" id="sub"></div></header>
+<main>
+  <section>
+    <div class="card"><h3>Applicant</h3>
+      <label class="f">Annual income ($)<input id="income" type="number" min="0" step="1000"></label>
+      <label class="f">Loan amount ($)<input id="loan_amount" type="number" min="500" max="40000" step="500"></label>
+      <label class="f">Debt-to-income (%)<input id="dti" type="number" min="0" max="99" step="0.1"></label>
+      <label class="f">FICO score<input id="fico" type="number" min="600" max="850" step="1"></label>
+      <label class="f">Years in job<select id="emp_length"></select></label>
+      <label class="f">Purpose<select id="purpose"></select></label>
+      <label class="f">Home<select id="home"></select></label>
+      <div class="ex" id="examples"></div>
+      <p class="note">Debt-to-income excludes the new loan and the mortgage, as Lending Club defined it. No location, sex, age or nationality is used.</p>
+    </div>
+    <div class="card"><h3>Lending economics</h3>
+      <div class="sl"><span style="text-align:left;font-weight:400">Gain if repaid</span><input type="range" id="gain" min="0.04" max="0.30" step="0.01"><span id="gain_v"></span></div>
+      <div class="sl"><span style="text-align:left;font-weight:400">Loss if default</span><input type="range" id="loss" min="0.30" max="1.00" step="0.01"><span id="loss_v"></span></div>
+      <div class="sl"><span style="text-align:left;font-weight:400">Refer band</span><input type="range" id="band" min="0" max="0.08" step="0.005"><span id="band_v"></span></div>
+      <p class="note" id="be"></p>
+    </div>
+    <div class="card"><h3>Batch</h3><input type="file" id="batch" accept=".csv">
+      <p class="note">CSV with columns income, loan_amount, dti, fico, emp_length, purpose, home. Decisions are listed below the charts.</p></div>
+  </section>
+  <section>
+    <div class="card"><div class="top" id="top"></div></div>
+    <div class="grid2">
+      <div class="card"><h3>Why: factors that raised the risk</h3><ol id="reasons"></ol><p class="note">Each factor's contribution is exact: the model is a sum of one curve per factor, so the contributions add up to the score.</p></div>
+      <div class="card"><h3>Contribution to the default odds</h3><div id="wf" style="height:330px"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Where this applicant sits among 2016 applicants</h3><div id="hist" style="height:280px"></div></div>
+      <div class="card"><h3>Response curves of the model</h3><select id="curvef" style="width:auto;margin-bottom:6px"></select><div id="curve" style="height:250px"></div></div>
+    </div>
+    <div class="card" id="batchcard" style="display:none"><h3>Batch decisions</h3><table id="batchtab"></table></div>
+  </section>
+</main>
+<script>/*ENGINE_JS*/</script>
+<script>
+const DATA = /*DATA*/null;
+const M = DATA.model, U = window.Underwriter;
+const C = { ink:"#1F2430", muted:"#5B6475", grid:"#E3E7EE", teal:"#00798C", orange:"#D9822B", red:"#B3412E", light:"#7FB8C2" };
+const pct = (v, d = 1) => v == null || !isFinite(v) ? "n/a" : (v * 100).toFixed(d) + "%";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const EMPS = ["NI", "< 1 year", "1 year", "2 years", "3 years", "4 years", "5 years", "6 years", "7 years", "8 years", "9 years", "10+ years"];
+const opt = (id, vals, lab) => { document.getElementById(id).innerHTML = vals.map(v => `<option value="${esc(v)}">${esc(lab ? lab(v) : v)}</option>`).join(""); };
+opt("emp_length", EMPS, v => v === "NI" ? "not reported" : v);
+opt("purpose", M.purposes, v => v.replace(/_/g, " "));
+opt("home", M.homes, v => v.toLowerCase());
+const FIELDS = ["income", "loan_amount", "dti", "fico", "emp_length", "purpose", "home"];
+let current = null;
+function setApp(a) { for (const f of FIELDS) document.getElementById(f).value = a[f]; run(); }
+function getApp() { const a = {}; for (const f of FIELDS) { const v = document.getElementById(f).value; a[f] = ["income", "loan_amount", "dti", "fico"].includes(f) ? (v === "" ? null : Number(v)) : v; } return a; }
+function econ() { return ["gain", "loss", "band"].map(k => Number(document.getElementById(k).value)); }
+const lay = extra => Object.assign({ margin: { l: 50, r: 10, t: 10, b: 40 }, font: { family: "Calibri, Arial", color: C.ink, size: 12 },
+  paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: false }, extra);
+const CFG = { displayModeBar: false, responsive: true };
+
+function run() {
+  const [g, l, b] = econ();
+  document.getElementById("gain_v").textContent = pct(g, 0); document.getElementById("loss_v").textContent = pct(l, 0); document.getElementById("band_v").textContent = pct(b, 1);
+  document.getElementById("be").textContent = `Break-even probability of default: ${pct(g / (g + l))}. Approve below ${pct(g / (g + l) - b)}, decline above ${pct(g / (g + l) + b)}, refer to an analyst in between.`;
+  const a = getApp();
+  if (!(a.loan_amount > 0) || !(a.fico > 0)) return;
+  const r = U.assess(M, a, g, l, b);
+  current = r;
+  const odds = r.pd / (1 - r.pd);
+  document.getElementById("top").innerHTML = `
+    <div class="dec ${r.decision}"><div class="l">Decision</div><div class="v" id="decision">${r.decision}</div></div>
+    <div class="kpi"><div class="l">Probability of default</div><div class="v" id="pdv">${pct(r.pd)}</div></div>
+    <div class="kpi"><div class="l">Risk grade</div><div class="v">${r.grade}</div></div>
+    <div class="kpi"><div class="l">Expected value per $1</div><div class="v" style="color:${r.expected_value >= 0 ? C.teal : C.red}">${r.expected_value >= 0 ? "+" : "-"}$${Math.abs(r.expected_value).toFixed(3)}</div></div>`;
+  const adv = r.adverse;
+  document.getElementById("reasons").innerHTML = (adv.length ? adv : []).map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.value)}${x.percentile !== null ? ` <span class="note">(higher than ${pct(x.percentile, 0)} of borrowers)</span>` : ""}</li>`).join("") ||
+    "<li>No factor raised the risk above the average borrower.</li>";
+  const rs = r.reasons.slice().reverse();
+  Plotly.react("wf", [{ type: "bar", orientation: "h", y: rs.map(x => `${x.label}: ${x.value}`), x: rs.map(x => x.effect),
+    marker: { color: rs.map(x => x.effect > 0 ? C.red : C.teal) }, hovertemplate: "%{y}<br>%{x:+.3f} log-odds<extra></extra>" }],
+    lay({ margin: { l: 230, r: 10, t: 10, b: 40 }, xaxis: { title: { text: "Effect on log-odds of default vs the average borrower", font: { size: 11, color: C.muted } }, gridcolor: C.grid, zeroline: true, zerolinecolor: C.ink } }), CFG);
+  const xs = M.test_pd_hist.map((_, i) => (i + 0.5) * 0.01);
+  Plotly.react("hist", [{ type: "bar", x: xs.map(v => v * 100), y: M.test_pd_hist, marker: { color: xs.map(v => v <= g / (g + l) - b ? C.light : v > g / (g + l) + b ? "#E5B3A8" : "#F1D2AE") }, hoverinfo: "skip" }],
+    lay({ bargap: 0.05, xaxis: { title: { text: "Probability of default (%)", font: { size: 11, color: C.muted } }, gridcolor: C.grid }, yaxis: { gridcolor: C.grid },
+      shapes: [{ type: "line", x0: r.pd * 100, x1: r.pd * 100, yref: "paper", y0: 0, y1: 1, line: { color: C.ink, width: 3 } }],
+      annotations: [{ x: r.pd * 100, y: 1, yref: "paper", text: "this applicant", showarrow: false, xanchor: "left", font: { size: 12 } }] }), CFG);
+  drawCurve();
+}
+function drawCurve() {
+  const f = document.getElementById("curvef").value, sh = M.shapes[f], th = sh.thresholds;
+  if (!th.length) return;
+  const q = M.quantiles[f], lo = q[1], hi = q[99];
+  const xs = [], ys = [];
+  for (let i = 0; i <= 200; i++) { const v = lo + (hi - lo) * i / 200; xs.push(v); ys.push(U.shapeValue(sh, v) - M.means[f]); }
+  const a = U.features(M, getApp())[f];
+  Plotly.react("curve", [{ type: "scatter", mode: "lines", x: xs, y: ys, line: { color: C.teal, width: 3, shape: "hv" } },
+    { type: "scatter", mode: "markers", x: [a], y: [U.shapeValue(sh, a) - M.means[f]], marker: { size: 11, color: C.ink } }],
+    lay({ xaxis: { gridcolor: C.grid, title: { text: U.LABELS[f], font: { size: 11, color: C.muted } } }, yaxis: { gridcolor: C.grid, title: { text: "log-odds effect", font: { size: 11, color: C.muted } } } }), CFG);
+}
+opt("curvef", U.NUMERIC, v => U.LABELS[v]);
+document.getElementById("curvef").onchange = drawCurve;
+for (const f of FIELDS) document.getElementById(f).oninput = run;
+for (const k of ["gain", "loss", "band"]) { document.getElementById(k).value = M[k]; document.getElementById(k).oninput = run; }
+document.getElementById("examples").innerHTML = DATA.examples.map((e, i) => `<button data-i="${i}">Example ${i + 1}</button>`).join("");
+document.querySelectorAll("#examples button").forEach(b => b.onclick = () => setApp(DATA.examples[+b.dataset.i]));
+document.getElementById("batch").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const lines = t.trim().split(/\r?\n/), head = lines[0].split(",").map(s => s.trim());
+    const rows = lines.slice(1).map(l => { const v = l.split(","), o = {}; head.forEach((h, i) => { o[h] = ["income", "loan_amount", "dti", "fico"].includes(h) ? Number(v[i]) : (v[i] || "").trim(); }); return o; });
+    const [g, l, b] = econ();
+    const out = rows.map(a => [a, U.assess(M, a, g, l, b)]);
+    document.getElementById("batchcard").style.display = "";
+    document.getElementById("batchtab").innerHTML = "<tr><th>#</th><th>Income</th><th>Loan</th><th>FICO</th><th>PD</th><th>Grade</th><th>Decision</th><th>Main reason</th></tr>" +
+      out.map(([a, r], i) => `<tr><td>${i + 1}</td><td>${a.income}</td><td>${a.loan_amount}</td><td>${a.fico}</td><td>${pct(r.pd)}</td><td>${r.grade}</td><td>${r.decision}</td><td>${r.adverse[0] ? esc(r.adverse[0].label + ": " + r.adverse[0].value) : ""}</td></tr>`).join("");
+  });
+};
+document.getElementById("sub").textContent = "Approve, refer or decline a personal loan, with the probability of default, a risk grade and the reasons. Glass-box model trained on Lending Club loans issued 2007-2014.";
+setApp(DATA.examples[0]);
+</script>
+</body>
+</html>
